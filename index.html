@@ -166,7 +166,7 @@ function removeBook(id){books=books.filter(b=>b.id!==id);saveLocal()}
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 function badge(n){try{if('setAppBadge' in navigator)(n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{})}catch(e){}}
 function badgeState(){if(!standalone)return'install';if(!('Notification' in window)||!('setAppBadge' in navigator))return'unsupported';return Notification.permission}
-function init(){setSync('データはこの端末内に保存されます');loadLocal();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}
+function init(){loadLocal();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}
 function allActions(){const r=[];for(const b of books)for(const k of b.keywords||[])for(const a of k.actions||[])r.push({b,k,a});return r}
 function dueHtml(a){if(!a.due)return'';const t=today();const cls=a.status!=='done'&&a.due<t?'late':a.due===t?'today':'';const lab=cls==='late'?'期限切れ ':cls==='today'?'今日 ':'';return`<span class="due ${cls}">${lab}${esc(a.due.slice(5).replace('-','/'))}まで</span>`}
 function actHtml({b,k,a},showSrc){

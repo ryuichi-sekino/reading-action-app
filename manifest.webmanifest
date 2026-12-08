@@ -1,0 +1,16 @@
+{
+  "name": "読んだら、やる。",
+  "short_name": "読んだら、やる",
+  "description": "本の学びをキーワードにして、行動まで落とし込む手帳",
+  "lang": "ja",
+  "start_url": "./#actions",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f3ec",
+  "theme_color": "#1f1d1a",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

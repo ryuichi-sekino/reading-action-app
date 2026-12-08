@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="読んだら、やる">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#1f1d1a">
+<title>読んだら、やる。</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 静かで実直、毎日開く手帳。励ますが煽らない
+   IDEA: 本に挟んだしおりと付箋。本＝しおりの色帯、キーワード＝付箋、アクション＝チェック欄
+   PICTURE: 開いてすぐ「今日やること」のリストそのもの。上部に達成率のしおり帯
+   COLOUR and TYPE: 紙白と墨、朱のしおり一色。Zen Kaku Gothic New
+   LAYOUT: 1カラム最大720px、下部タブ、編集は下から出るシート */
+:root{color-scheme:light dark;--bg:light-dark(#f6f3ec,#15161a);--card:light-dark(#fffdf8,#1f2026);--ink:light-dark(#1f1d1a,#ecebe6);--mute:light-dark(#6f6a61,#a4a29c);--line:light-dark(#e3ddd0,#33343b);--acc:light-dark(#c9381f,#ff6b4f);--accbg:light-dark(#fbe6e0,#3a201b);--sun:light-dark(#fff1b8,#3d3618);--ok:light-dark(#2f6b4a,#7fd0a2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 14px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.ghost{border:0;background:none;color:var(--mute)}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+header{background:#1f1d1a;color:#f6f3ec;padding:calc(22px + env(safe-area-inset-top)) 0 26px;position:relative}
+header h1{margin:0;font-size:clamp(26px,6vw,36px);line-height:1.1;font-weight:900;letter-spacing:.02em}
+header p{margin:6px 0 0;font-size:14px;opacity:.75}
+.ribbon{position:absolute;right:max(6vw,20px);top:0;width:30px;height:64px;background:var(--acc);clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%)}
+.meter{margin-top:18px;display:flex;align-items:center;gap:12px;font-size:14px}
+.bar{flex:1;height:10px;border-radius:5px;background:rgba(255,255,255,.2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);transition:width .4s}
+.big{font-size:28px;font-weight:900;white-space:nowrap}
+h2{font-size:22px;margin:26px 0 12px;line-height:1.2}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
+.seg button{border-radius:22px;font-size:14px;padding:0 14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.list{display:grid;gap:10px}
+.act{display:grid;grid-template-columns:44px minmax(0,1fr);gap:6px 10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.chk{width:44px;height:44px;border-radius:50%;padding:0;border:2px solid var(--mute);background:none;display:grid;place-items:center;font-weight:900}
+.chk.doing{border-color:var(--acc);background:conic-gradient(var(--acc) 0 50%,transparent 0)}
+.chk.done{border-color:var(--ok);background:var(--ok);color:var(--card)}
+.act .t{font-weight:700;align-self:center;overflow-wrap:anywhere}
+.act.done .t{text-decoration:line-through;color:var(--mute)}
+.meta{grid-column:2;font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.meta a{color:inherit}
+.due{white-space:nowrap}.due.late{color:var(--acc);font-weight:700}.due.today{color:var(--ink);font-weight:700}
+.pill{font-size:13px;border-radius:20px;min-height:32px;padding:0 10px;white-space:nowrap}
+.book{display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-left:8px solid var(--acc);border-radius:12px;padding:14px 16px}
+.book b{font-size:18px;display:block;line-height:1.3}
+.book small{color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:var(--sun);border-radius:4px;padding:2px 8px;font-size:13px}
+.chip.l{background:var(--accbg)}
+.mini{height:6px;border-radius:3px;background:var(--line);margin-top:10px;overflow:hidden}.mini i{display:block;height:100%;background:var(--ok)}
+.kw{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:14px;overflow:hidden}
+.kwh{background:var(--sun);padding:12px 14px;display:flex;gap:10px;align-items:center}
+.kwh.l{background:var(--accbg)}
+.kwh h3{margin:0;font-size:20px;line-height:1.25;flex:1;overflow-wrap:anywhere}
+.tag{font-size:12px;border:1px solid currentColor;border-radius:4px;padding:0 6px;white-space:nowrap;color:var(--mute)}
+.kwb{padding:12px 14px}
+.note{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 10px}
+.note.empty{color:var(--mute);font-size:14px}
+.kwb .act{border:0;border-top:1px dashed var(--line);border-radius:0;padding:8px 0;background:none}
+.empty-box{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--mute)}
+.back{color:var(--mute);text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;gap:8px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:5}
+nav a{flex:1;max-width:220px;text-align:center;text-decoration:none;color:var(--mute);border-radius:10px;padding:10px;font-weight:700}
+nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
+.status{font-size:12px;color:var(--mute);margin:14px 0 0;text-align:center}
+.veil{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;z-index:9;align-items:flex-end;justify-content:center}
+.veil.on{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:620px;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.sheet h3{margin:0 0 12px;font-size:20px}
+.sheet label{display:block;font-size:14px;font-weight:700;margin:12px 0 4px}
+.sheet input,.sheet textarea,.sheet select{width:100%;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);min-height:44px}
+.sheet textarea{min-height:110px;resize:vertical}
+.sheet .hint{font-size:13px;color:var(--mute);margin:2px 0 0}
+.sheet .row{margin-top:18px}
+.set{margin-top:30px;border-top:1px solid var(--line);padding-top:6px}.set h2{font-size:18px}.set p{font-size:14px;color:var(--mute);margin:4px 0 10px}.set textarea{width:100%;min-height:90px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:10px}
+.danger{color:var(--acc);border-color:var(--acc);background:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="ribbon" aria-hidden="true"></div><div class="wrap">
+<h1>読んだら、やる。</h1>
+<p>本の学びをキーワードにして、行動まで落とし込む手帳</p>
+<div class="meter"><span class="big" id="mPct">0%</span><div class="bar"><i id="mBar" style="width:0"></i></div><span id="mTxt">アクション 0 / 0 完了</span></div>
+</div></header>
+<main class="wrap" id="view"><p class="status">読み込み中…</p></main>
+<p class="status wrap" id="sync"></p>
+<nav><a href="#actions" id="nA">アクション</a><a href="#books" id="nB">本棚</a></nav>
+<div class="veil" id="veil"><form class="sheet" id="sheet" role="dialog" aria-modal="true"></form></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const ST={todo:'未着手',doing:'進行中',done:'完了'};
+const KIND={learn:'学び',use:'行動'};
+const dates=b=>[b.author,b.startAt&&b.startAt+' 読み始め',b.readAt&&b.readAt+' 読了'].filter(Boolean).map(esc).join(' ・ ');
+let books=[],loaded=false,filter='open';
+const LS='reading-action-v1';
+
+function setSync(t){$('#sync').textContent=t}
+function loadLocal(){try{books=JSON.parse(localStorage.getItem(LS)||'[]')}catch(e){books=[]}loaded=true;render()}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(books))}catch(e){setSync('この端末に保存できませんでした')}}
+function persist(b){b.updatedAt=Date.now();saveLocal()}
+function removeBook(id){books=books.filter(b=>b.id!==id);saveLocal()}
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function badge(n){try{if('setAppBadge' in navigator)(n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{})}catch(e){}}
+function badgeState(){if(!standalone)return'install';if(!('Notification' in window)||!('setAppBadge' in navigator))return'unsupported';return Notification.permission}
+function init(){setSync('データはこの端末内に保存されます。定期的にバックアップをおすすめします');loadLocal();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}
+function allActions(){const r=[];for(const b of books)for(const k of b.keywords||[])for(const a of k.actions||[])r.push({b,k,a});return r}
+function dueHtml(a){if(!a.due)return'';const t=today();const cls=a.status!=='done'&&a.due<t?'late':a.due===t?'today':'';const lab=cls==='late'?'期限切れ ':cls==='today'?'今日 ':'';return`<span class="due ${cls}">${lab}${esc(a.due.slice(5).replace('-','/'))}まで</span>`}
+function actHtml({b,k,a},showSrc){
+  return`<div class="act ${a.status==='done'?'done':''}">
+  <button class="chk ${a.status}" data-do="toggle" data-b="${esc(b.id)}" data-k="${esc(k.id)}" data-a="${esc(a.id)}" aria-label="${a.status==='done'?'未完了に戻す':'完了にする'}">${a.status==='done'?'✓':''}</button>
+  <span class="t">${esc(a.text)}</span>
+  <div class="meta"><button class="pill" data-do="cycle" data-b="${esc(b.id)}" data-k="${esc(k.id)}" data-a="${esc(a.id)}">${ST[a.status]}</button>${dueHtml(a)}
+  ${showSrc?`<a href="#book-${esc(b.id)}">『${esc(b.title)}』› ${esc(k.word)}</a>`:''}
+  <button class="ghost pill" data-do="editAct" data-b="${esc(b.id)}" data-k="${esc(k.id)}" data-a="${esc(a.id)}">編集</button></div>
+  ${a.memo?`<div class="meta">振り返り：${esc(a.memo)}</div>`:''}</div>`;
+}
+function meter(){const all=allActions(),d=all.filter(x=>x.a.status==='done').length,p=all.length?Math.round(d/all.length*100):0;$('#mPct').textContent=p+'%';$('#mBar').style.width=p+'%';$('#mTxt').textContent=`アクション ${d} / ${all.length} 完了`;badge(all.length-d)}
+
+function viewActions(){
+  const all=allActions();const rank={doing:0,todo:1,done:2};
+  let list=all.filter(x=>filter==='all'||(filter==='open'?x.a.status!=='done':x.a.status===filter));
+  list.sort((x,y)=>(rank[x.a.status]-rank[y.a.status])||((x.a.due||'9')<(y.a.due||'9')?-1:(x.a.due||'9')>(y.a.due||'9')?1:0));
+  const f=[['open','未完了'],['doing','進行中'],['done','完了'],['all','すべて']];
+  return`<h2>やることリスト</h2>
+  <div class="seg">${f.map(([k,l])=>`<button data-do="filter" data-f="${k}" aria-pressed="${filter===k}">${l}</button>`).join('')}</div>
+  <div class="list">${list.length?list.map(x=>actHtml(x,true)).join(''):
+  `<div class="empty-box">${all.length?'該当するアクションはありません。':'まだアクションがありません。<br>本棚から本を登録し、キーワードに「やること」を追加しましょう。'}<div class="row" style="justify-content:center;margin-top:12px"><a href="#books"><button class="pri" tabindex="-1">本棚へ</button></a></div></div>`}</div>`;
+}
+function viewBooks(){
+  const s=[...books].sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+  return`<div class="row"><h2 class="sp">本棚</h2><button class="pri" data-do="addBook">＋ 本を追加</button></div>
+  <div class="list">${s.length?s.map(b=>{const acts=(b.keywords||[]).flatMap(k=>k.actions||[]);const d=acts.filter(a=>a.status==='done').length;
+  return`<a class="book" href="#book-${esc(b.id)}"><b>${esc(b.title)}</b><small>${dates(b)}</small>
+  <div class="chips">${(b.keywords||[]).map(k=>`<span class="chip ${k.kind==='use'?'l':''}">${esc(k.word)}</span>`).join('')||'<small>キーワード未登録</small>'}</div>
+  ${acts.length?`<div class="mini"><i style="width:${Math.round(d/acts.length*100)}%"></i></div><small>アクション ${d}/${acts.length} 完了</small>`:''}</a>`}).join(''):
+  `<div class="empty-box">最初の1冊を登録しましょう。</div>`}</div>${viewSettings()}`;
+}
+function viewSettings(){
+  const st=badgeState();
+  const bm={install:'Safariの共有ボタン →「ホーム画面に追加」から開くと、アイコンに未完了アクション数のバッジを表示できます。',unsupported:'この端末ではバッジ表示に対応していません（iOS 16.4以降が必要です）。',granted:'バッジは有効です。未着手＋進行中のアクション数がアイコンに表示されます。',denied:'通知が拒否されています。iPhoneの「設定」→「通知」→「読んだら、やる」で許可するとバッジが表示されます。',default:'バッジを表示するには通知の許可が必要です（通知そのものは送りません）。'}[st];
+  return`<section class="set"><h2>アイコンのバッジ</h2><p>${bm}</p>${st==='default'?'<button class="pri" data-do="perm">バッジを有効にする</button>':''}
+  <h2>バックアップ</h2><p>データはこの端末にだけ保存されます。機種変更や別の端末へ移すときは、書き出したデータを読み込んでください。</p>
+  <div class="row"><button data-do="exp">データをコピー</button><button data-do="dl">ファイルに保存</button></div>
+  <p style="margin-top:14px">読み込み（コピーしたデータを貼り付け、またはファイルを選択）</p>
+  <textarea id="imp" placeholder="ここに貼り付け"></textarea>
+  <div class="row" style="margin-top:8px"><input type="file" id="impf" accept="application/json,.json,.txt"><span class="sp"></span><button class="pri" data-do="imp">読み込む</button></div></section>`;
+}
+function importData(txt){
+  let arr;try{arr=JSON.parse(txt);if(!Array.isArray(arr))arr=arr.books}catch(e){}
+  if(!Array.isArray(arr)){setSync('読み込めませんでした。データの形式を確認してください');return}
+  let n=0;for(const b of arr){if(!b||typeof b.id!=='string'||typeof b.title!=='string')continue;const i=books.findIndex(x=>x.id===b.id);if(i>=0)books[i]=b;else books.push(b);n++}
+  saveLocal();setSync(n+'冊を読み込みました');render();
+}
+function viewBook(b){
+  if(!b)return`<a class="back" href="#books">‹ 本棚</a><div class="empty-box">この本は見つかりませんでした。</div>`;
+  return`<a class="back" href="#books">‹ 本棚</a>
+  <div class="row"><h2 class="sp" style="margin-top:4px">${esc(b.title)}</h2><button class="ghost" data-do="editBook" data-b="${esc(b.id)}">編集</button></div>
+  <p style="margin:-6px 0 14px;color:var(--mute)">${dates(b)}</p>
+  ${(b.keywords||[]).map(k=>`<section class="kw"><div class="kwh ${k.kind==='use'?'l':''}"><h3>${esc(k.word)}</h3><span class="tag">${KIND[k.kind]||'学び'}</span><button class="ghost pill" data-do="editKw" data-b="${esc(b.id)}" data-k="${esc(k.id)}">編集</button></div>
+  <div class="kwb"><p class="note ${k.note?'':'empty'}">${k.note?esc(k.note):'詳細メモはまだありません'}</p>
+  ${(k.actions||[]).map(a=>actHtml({b,k,a},false)).join('')}
+  <button data-do="addAct" data-b="${esc(b.id)}" data-k="${esc(k.id)}" style="margin-top:8px;width:100%">＋ アクションを追加</button></div></section>`).join('')||'<div class="empty-box" style="margin-bottom:14px">学んだこと・行動したいことをキーワードで残しましょう。</div>'}
+  <button class="pri" data-do="addKw" data-b="${esc(b.id)}" style="width:100%">＋ キーワードを追加</button>`;
+}
+
+function render(){
+  meter();
+  const h=location.hash.slice(1)||'actions';
+  $('#nA').setAttribute('aria-current',h==='actions'?'page':'false');
+  $('#nB').setAttribute('aria-current',h!=='actions'?'page':'false');
+  if(!loaded){$('#view').innerHTML='<p class="status">読み込み中…</p>';return}
+  $('#view').innerHTML=h.startsWith('book-')?viewBook(books.find(b=>b.id===h.slice(5))):h==='books'?viewBooks():viewActions();
+}
+
+let onSave=null,onDel=null;
+function sheet(title,fields,save,del){
+  onSave=save;onDel=del;
+  $('#sheet').innerHTML=`<h3>${esc(title)}</h3>${fields.map(f=>`<label for="f_${f.k}">${esc(f.l)}</label>${
+    f.t==='area'?`<textarea id="f_${f.k}" name="${f.k}" placeholder="${esc(f.p||'')}">${esc(f.v)}</textarea>`:
+    f.t==='sel'?`<select id="f_${f.k}" name="${f.k}">${f.o.map(([v,l])=>`<option value="${v}" ${f.v===v?'selected':''}>${l}</option>`).join('')}</select>`:
+    `<input id="f_${f.k}" name="${f.k}" type="${f.t||'text'}" value="${esc(f.v)}" placeholder="${esc(f.p||'')}" ${f.req?'required':''}>`}${f.h?`<p class="hint">${esc(f.h)}</p>`:''}`).join('')}
+  <div class="row">${del?'<button type="button" class="danger" data-do="del">削除</button>':''}<span class="sp"></span><button type="button" data-do="close">キャンセル</button><button class="pri" type="submit">保存</button></div>`;
+  $('#veil').classList.add('on');setTimeout(()=>{const i=$('#sheet input,#sheet textarea');i&&i.focus()},50);
+}
+function close(){$('#veil').classList.remove('on');onSave=onDel=null}
+$('#sheet').addEventListener('submit',e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));for(const k in v)v[k]=String(v[k]).trim();if(onSave&&onSave(v)!==false)close();render()});
+$('#veil').addEventListener('click',e=>{if(e.target.id==='veil')close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+
+const find=(d)=>{const b=books.find(x=>x.id===d.b);const k=b&&(b.keywords||[]).find(x=>x.id===d.k);const a=k&&(k.actions||[]).find(x=>x.id===d.a);return{b,k,a}};
+const bookFields=b=>[{k:'title',l:'書名',v:b.title,req:1,p:'例：7つの習慣'},{k:'author',l:'著者',v:b.author},{k:'startAt',l:'読み始めた日',t:'date',v:b.startAt},{k:'readAt',l:'読了日',t:'date',v:b.readAt,h:'読み終えたら入力してください'}];
+const kwFields=k=>[{k:'word',l:'キーワード',v:k.word,req:1,p:'例：時間管理のマトリクス',h:'一言で思い出せる言葉にすると効果的です'},{k:'kind',l:'種類',t:'sel',v:k.kind||'learn',o:Object.entries(KIND)},{k:'note',l:'詳細メモ',t:'area',v:k.note,p:'本の内容、なぜ響いたか、自分の状況との関係など'}];
+const actFields=a=>[{k:'text',l:'具体的なアクション',v:a.text,req:1,p:'例：毎朝8時に今日の最重要タスクを1つ決める',h:'「いつ・どこで・何を」まで書くと実行しやすくなります'},{k:'due',l:'期限',t:'date',v:a.due},{k:'status',l:'状況',t:'sel',v:a.status||'todo',o:Object.entries(ST)},{k:'memo',l:'振り返りメモ',t:'area',v:a.memo,p:'やってみてどうだったか'}];
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-do]');if(!t)return;const d=t.dataset,act=d.do;
+  if(act==='close')return close();
+  if(act==='del'){if(t.dataset.sure){onDel&&onDel();close();render()}else{t.dataset.sure=1;t.textContent='本当に削除'}return}
+  if(act==='filter'){filter=d.f;return render()}
+  if(act==='perm'){Notification.requestPermission().then(()=>render()).catch(()=>{});return}
+  if(act==='exp'){navigator.clipboard.writeText(JSON.stringify({app:'reading-action',v:1,books})).then(()=>setSync('データをコピーしました。メモアプリなどに貼り付けて保管してください'),()=>setSync('コピーできませんでした。「ファイルに保存」をお試しください'));return}
+  if(act==='dl'){const u=URL.createObjectURL(new Blob([JSON.stringify({app:'reading-action',v:1,books})],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download='reading-action-'+today()+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);return}
+  if(act==='imp'){const f=$('#impf').files[0];if(f){f.text().then(importData)}else importData($('#imp').value);return}
+  const {b,k,a}=find(d);
+  if(act==='toggle'||act==='cycle'){if(!a)return;a.status=act==='toggle'?(a.status==='done'?'todo':'done'):({todo:'doing',doing:'done',done:'todo'})[a.status];a.doneAt=a.status==='done'?Date.now():null;persist(b);return render()}
+  if(act==='addBook')return sheet('本を追加',bookFields({startAt:today()}),v=>{const nb={id:uid(),...v,keywords:[],createdAt:Date.now()};books.push(nb);persist(nb);location.hash='book-'+nb.id});
+  if(act==='editBook'&&b)return sheet('本を編集',bookFields(b),v=>{Object.assign(b,v);persist(b)},()=>{removeBook(b.id);location.hash='books'});
+  if(act==='addKw'&&b)return sheet('キーワードを追加',kwFields({}),v=>{(b.keywords=b.keywords||[]).push({id:uid(),...v,actions:[]});persist(b)});
+  if(act==='editKw'&&k)return sheet('キーワードを編集',kwFields(k),v=>{Object.assign(k,v);persist(b)},()=>{b.keywords=b.keywords.filter(x=>x!==k);persist(b)});
+  if(act==='addAct'&&k)return sheet('アクションを追加',actFields({}),v=>{(k.actions=k.actions||[]).push({id:uid(),...v,createdAt:Date.now(),doneAt:v.status==='done'?Date.now():null});persist(b)});
+  if(act==='editAct'&&a)return sheet('アクションを編集',actFields(a),v=>{if(v.status!==a.status)a.doneAt=v.status==='done'?Date.now():null;Object.assign(a,v);persist(b)},()=>{k.actions=k.actions.filter(x=>x!==a);persist(b)});
+});
+window.addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+init();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+}
+</script>
+</body>
+</html>
